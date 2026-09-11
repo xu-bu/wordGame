@@ -1,0 +1,9 @@
+{
+  "name": "Wordplay",
+  "short_name": "Wordplay",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f4f5ef",
+  "theme_color": "#102522",
+  "description": "A quick vocabulary game about spotting words inside words."
+}
