@@ -135,6 +135,7 @@ h2 { margin-bottom: 0; font-size: clamp(21px, 3vw, 28px); line-height: 1.1; }
 .clue-area { padding: 36px 20px 34px; text-align: center; background: var(--ink); }
 .clue-label { display: block; color: #a6b9ae; font-size: 10px; }
 .fragment { margin: 18px 0 13px; color: var(--lime); font-size: clamp(48px, 8vw, 80px); font-weight: 700; line-height: .9; letter-spacing: .04em; }
+.fragment.pattern { font-family: 'DM Mono', monospace; font-size: clamp(24px, 4.6vw, 44px); line-height: 1.3; letter-spacing: .02em; overflow-wrap: anywhere; }
 .clue-length { color: #a6b9ae; font-size: 9px; }
 
 .guess-area { padding: 28px 0 0; }

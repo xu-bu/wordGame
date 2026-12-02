@@ -27,6 +27,7 @@
     answer: '',
     best: Number(localStorage.getItem('wordplay-best') || 0),
     fragment: '',
+    pattern: '',
     clueMode: 'contiguous',
     cluePositions: [],
     round: 0,
@@ -45,17 +46,23 @@
     const canUseSpacedClue = state.answer.length >= 7;
     state.clueMode = canUseSpacedClue && Math.random() < 0.45 ? 'spaced' : 'contiguous';
     if (state.clueMode === 'spaced') {
-      const maximum = Math.min(5, Math.floor((state.answer.length + 1) / 2));
+      // Leave at least one hidden letter on each side so the clue always
+      // renders a leading and trailing blank.
+      const maximum = Math.min(5, Math.floor((state.answer.length - 1) / 2));
       const fragmentLength = Math.floor(Math.random() * (maximum - 3 + 1)) + 3;
-      const start = Math.floor(Math.random() * (state.answer.length - (fragmentLength * 2 - 1) - 1)) + 1;
+      const start = Math.floor(Math.random() * (state.answer.length - fragmentLength * 2)) + 1;
       state.cluePositions = Array.from({ length: fragmentLength }, (_, index) => start + index * 2);
       state.fragment = state.cluePositions.map((position) => state.answer[position]).join('');
+      state.pattern = Array.from({ length: state.answer.length }, (_, index) =>
+        state.cluePositions.includes(index) ? state.answer[index] : '_'
+      ).join('');
     } else {
       const maximum = Math.min(5, state.answer.length - 2);
       const fragmentLength = Math.floor(Math.random() * (maximum - 3 + 1)) + 3;
       const start = Math.floor(Math.random() * (state.answer.length - fragmentLength - 1)) + 1;
       state.cluePositions = Array.from({ length: fragmentLength }, (_, index) => start + index);
       state.fragment = state.answer.slice(start, start + fragmentLength);
+      state.pattern = '';
     }
     state.round += 1;
     state.revealed = false;
@@ -68,11 +75,12 @@
 
   function updateRoundView() {
     elements.fragment.textContent = state.clueMode === 'spaced'
-      ? state.fragment.split('').join(' _ ')
+      ? state.pattern.split('').join(' ')
       : state.fragment;
+    elements.fragment.classList.toggle('pattern', state.clueMode === 'spaced');
     elements.clueLabel.textContent = state.clueMode === 'spaced' ? 'A word matches this pattern' : 'A word contains';
     elements.clueLength.textContent = state.clueMode === 'spaced'
-      ? `${state.fragment.length} letters · ${state.fragment.length - 1} gaps`
+      ? `${state.fragment.length} letters shown · ${state.pattern.length - state.fragment.length} blanks`
       : `${state.fragment.length} letters`;
     elements.roundLabel.textContent = `ROUND ${String(state.round).padStart(2, '0')}`;
     elements.score.textContent = state.score;
@@ -131,12 +139,14 @@
       return;
     }
     const matchesClue = state.clueMode === 'spaced'
-      ? new RegExp(state.fragment.split('').map(escapeRegExp).join('[a-z]')).test(guess)
+      ? new RegExp(`^${state.pattern.split('').map((character) => character === '_' ? '[a-z]' : escapeRegExp(character)).join('')}$`).test(guess)
       : guess.includes(state.fragment);
     if (!matchesClue) {
       state.streak = 0;
       elements.streak.textContent = state.streak;
-      setFeedback(`Not quite. “${state.fragment}” is not in that word.`, 'error');
+      setFeedback(state.clueMode === 'spaced'
+        ? `Not quite. Your word doesn't match “${state.pattern.split('').join(' ')}”.`
+        : `Not quite. “${state.fragment}” is not in that word.`, 'error');
       elements.guess.select();
       return;
     }
